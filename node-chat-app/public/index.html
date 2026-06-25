@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat App</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background: #f0f2f5; }
+        #messages { list-style-type: none; padding: 0; }
+        li { padding: 10px; margin-bottom: 10px; background: white; border-radius: 10px; width: fit-content; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <ul id="messages"></ul>
+    <form id="form">
+        <input id="name" placeholder="名前" style="width: 80px;" required>
+        <input id="input" placeholder="メッセージ" autocomplete="off" required>
+        <button>送信</button>
+    </form>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const form = document.getElementById('form');
+        const nameInput = document.getElementById('name');
+        const input = document.getElementById('input');
+        const messages = document.getElementById('messages');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            socket.emit('chat message', { name: nameInput.value, msg: input.value });
+            input.value = '';
+        });
+
+        socket.on('chat message', (data) => {
+            const li = document.createElement('li');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const color = '#' + (parseInt(data.name, 36) % 0xFFFFFF).toString(16).padEnd(6, '0');
+            li.style.color = (data.name === '🤖 おみくじBot') ? '#007bff' : color;
+            li.textContent = `[${time}] ${data.name}: ${data.msg}`;
+            messages.appendChild(li);
+        });
+    </script>
+</body>
+</html>
